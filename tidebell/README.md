@@ -29,3 +29,12 @@ Touch controls appear when the screen is touched. Controller buttons can be rema
 - `test/` automated checks (need Playwright): `reach`, `puzzles`, `maps`, `solve <difficulty>`, `bosses <difficulty>`, `story [shells]`, `pad`, `touch`, `menus`, `soak`, `shots` (screenshots for art review).
 
 Fonts: Marcellus and Alegreya Sans (SIL Open Font License). Rendering: three.js (MIT).
+
+## Character styles (1.2)
+
+The hero, townsfolk, monsters and bosses are drawn in five styles: Painted (default), Storybook, Inked, Weathered and Gilded. Each also gives Ivo a different outfit. Switch from the title screen or Settings.
+
+- Styles and regional creature details: `forge/styles.js`
+- Render one style: `STYLE=inked node tools/forge.js all` (writes `web/assets/spr/inked/`)
+- Compare styles: `node tools/styles.js out.png p:ivo hero_sword kilnwarden`
+- Checks: `node test/looks.js`, and `node test/cast.js outdir` for boss arena pictures

@@ -4,8 +4,8 @@ let S = null, P1 = null;
 const KEY = 'tidebell.v1';
 const Store = { mem: null, read() { if (this.mem) return this.mem; let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { } return this.mem = d && d.slots ? d : { slots: {} }; }, write() { try { localStorage.setItem(KEY, JSON.stringify(this.mem)); this.ok = 1; } catch (e) { if (this.ok !== 0) { this.ok = 0; UI.toast('Saves cannot be kept on this device'); } } } };
 const Game = {
-  ver: '1.1', mode: 'boot', now: 0, timers: [], tweens: [], boss: null, fading: false, hs: 0, scale: 1, names: {},
-  set: { mus: 70, sfx: 80, q: 1, dyn: 1, shadow: 1, fx: 1, shake: 1, fps: 0, touch: 0, tsize: 1, rumble: 1, text: 1 }, cheats: { hp: 0, mp: 0, gold: 0, items: 0 },
+  ver: '1.2', mode: 'boot', now: 0, timers: [], tweens: [], boss: null, fading: false, hs: 0, scale: 1, names: {},
+  set: { mus: 70, sfx: 80, q: 1, dyn: 1, shadow: 1, fx: 1, shake: 1, fps: 0, touch: 0, tsize: 1, rumble: 1, text: 1, art: 0 }, cheats: { hp: 0, mp: 0, gold: 0, items: 0 },
   get D() { return DIFF[S ? S.diff : 'normal']; },
   // ---- saves
   slots() { return ['auto', '1', '2', '3'].map(k => this.slot(k)); }, slot(k) { return Store.read().slots[k] || null; }, latest() { let b = null, t = -1; for (const k of ['auto', '1', '2', '3']) { const s = this.slot(k); if (s && s.saved > t) { t = s.saved; b = k; } } return b; },

@@ -1,7 +1,11 @@
 'use strict';
 // Sprites stand in the 3D world as camera-facing cards whose depth is that of an upright body, so they never clip into walls behind them.
 const sprTex = {}, V3 = T3.Vector3, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), TAU = Math.PI * 2, angd = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
-function sheet(n) { if (sprTex[n]) return sprTex[n]; const t = loader.load('assets/spr/' + n + '.webp'); t.colorSpace = T3.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = T3.LinearFilter; t.premultiplyAlpha = true; return sprTex[n] = t; }
+const ARTS = [['painted', 'Painted', 'Bell warden', 'Soft brushwork that matches the scenery.'], ['storybook', 'Storybook', 'Wayfarer', 'Pale watercolour washes and warm outlines.'], ['inked', 'Inked', 'Harbour runner', 'Flat colour and bold ink lines.'], ['weathered', 'Weathered', 'Marsh ranger', 'Muted cloth, worn metal and grit.'], ['gilded', 'Gilded', 'Bell knight', 'Deep colour, bright metal and golden light.']];
+const artPath = (n, a = Game.set.art) => `assets/spr/${(ARTS[a] || ARTS[0])[0]}/${n}.webp`;
+// swap every loaded sheet for the chosen style without rebuilding any sprite
+function restyle() { const a = Game.set.art; return Promise.all(Object.keys(sprTex).map(n => new Promise(ok => { const i = new Image(), t = sprTex[n]; i.onload = () => { if (sprTex[n] === t && Game.set.art === a) { t.image = i; t.needsUpdate = true; } ok(); }; i.onerror = ok; i.src = artPath(n, a); }))); }
+function sheet(n) { if (sprTex[n]) return sprTex[n]; const t = loader.load(artPath(n)); t.colorSpace = T3.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = T3.LinearFilter; t.premultiplyAlpha = true; return sprTex[n] = t; }
 function dropSheets(keep) { for (const n in sprTex) if (!keep.has(n)) { sprTex[n].dispose(); delete sprTex[n]; } }
 const sprGeo = new T3.PlaneGeometry(1, 1);
 const SPRV = `uniform vec3 P; uniform vec4 F; uniform vec3 S; uniform float cp; varying vec2 u; varying float fd; void main(){ u=vec2(F.x+uv.x*F.z,F.y+uv.y*F.w); vec2 o=vec2(position.x*S.x,(position.y+.5)*S.y-S.z); vec4 v=viewMatrix*vec4(P,1.); vec4 q=v; q.xy+=o; fd=-v.z; gl_Position=projectionMatrix*q; vec4 d=projectionMatrix*(viewMatrix*vec4(P+vec3(0.,max(o.y,0.)/cp,0.),1.)+vec4(0.,0.,.55,0.)); gl_Position.z=d.z/d.w*gl_Position.w; }`;
