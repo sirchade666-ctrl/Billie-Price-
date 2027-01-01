@@ -1,0 +1,5 @@
+// node test/shots.js outdir name:map,x,z ... : screenshots with the camera settled, for art review
+const L = require('./lib'), path = require('path'); const [, , out, ...v] = process.argv; (async () => { const g = await L.start(), p = g.p; if (v[0] === 'title') { await p.waitForTimeout(800); await p.screenshot({ path: path.join(out, 's_title.png') }); v.shift(); }
+  await p.evaluate(() => { UI.close(true); S = Game.fresh('normal'); S.cheat = Game.cheats; S.cheat.hp = 1; WEAPONS.forEach(w => S.weapons[w] = 1); Game.enter(); Game.fast = 1; Game.set.dyn = 0; });
+  for (const s of v) { const [n, r] = s.split(':'), [m, x, z] = r.split(','); const i = await p.evaluate(async ([m, x, z]) => { Game.map(m, [+x, +z, 0]); await Game.ready(); Foes.forEach(f => f.update = () => { }); for (let i = 0; i < 90; i++) Game.camera(.05); World1.dirty = true; Game.draw(0); const i = Game.r.info.render; return [i.calls, i.triangles]; }, [m, x, z]); await p.waitForTimeout(250); await p.screenshot({ path: path.join(out, 's_' + n + '.png') }); console.log(n, ...i); }
+  if (g.errs.length) console.log([...new Set(g.errs)].slice(0, 6).join('\n')); await g.stop(); })();
