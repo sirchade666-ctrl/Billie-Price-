@@ -35,9 +35,9 @@ const BOSSES = {
   brinemaw: { name: 'Brinemaw', title: 'Hermit of the Broken Bell', lv: 7, hp: 620, atk: 19, r: 1.7, music: 'boss', ability: 'dj' },
   bramblehart: { name: 'Bramblehart', title: 'The Rooted Requiem', lv: 12, hp: 1250, atk: 30, r: 1.5, music: 'boss', ability: 'dash' },
   kilnwarden: { name: 'Kilnwarden', title: 'Furnace Without a Master', lv: 17, hp: 2200, atk: 42, r: 1.5, music: 'boss', ability: 'ember' },
-  rimecantor: { name: 'Sister Aurelle', title: 'The Rime Cantor', lv: 22, hp: 3000, atk: 52, r: .9, music: 'boss', ability: 'rime' },
+  rimecantor: { name: 'Sister Aurelle', title: 'The Rime Cantor', lv: 22, hp: 3500, atk: 52, r: .9, music: 'boss', ability: 'rime' },
   vhorl: { name: 'Vhorl', title: 'King of Drowned Caldrith', lv: 27, hp: 3900, atk: 62, r: 1, music: 'final' },
-  unrung: { name: 'The Unrung', title: 'The Bell That Swallowed a Kingdom', lv: 29, hp: 5200, atk: 68, r: 1.9, music: 'final' }
+  unrung: { name: 'The Unrung', title: 'The Bell That Swallowed a Kingdom', lv: 29, hp: 6200, atk: 68, r: 1.9, music: 'final' }
 };
 // ------------------------------------------------------------------ items
 const ITEMS = {
