@@ -95,6 +95,29 @@ def textures():
     print("textures", len(os.listdir(f"{OUT}/textures")))
 
 
+def audio():
+    import array
+    import wave
+
+    base = f"{OUT}/audio/sfx"
+    idx = json.load(open(f"{base}/index.json"))
+    os.makedirs(f"{base}/ogg", exist_ok=True)
+    for n, info in idx.items():
+        f = f"{base}/wav/{n}.wav"
+        if info["peak"] < 0.03 and "gain" not in info:  # very quiet by design: store it louder and note the gain
+            with wave.open(f) as w:
+                par, pcm = w.getparams(), array.array("h", w.readframes(w.getnframes()))
+            g = 0.1 / info["peak"]
+            with wave.open(f, "wb") as w:
+                w.setparams(par)
+                w.writeframes(array.array("h", (max(-32768, min(32767, round(v * g))) for v in pcm)).tobytes())
+            info.update(peak=0.1, gain=round(1 / g, 3))
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f, "-c:a", "libvorbis", "-q:a", "5", f"{base}/ogg/{n}.ogg"], check=True)
+    json.dump(idx, open(f"{base}/index.json", "w"), indent=2)
+    shutil.copytree(f"{ROOT}/web/assets/mus", f"{OUT}/audio/music/mp3_game", dirs_exist_ok=True)
+    print("effects", len(idx), "music ogg", len(glob.glob(f"{OUT}/audio/music/ogg/*.ogg")))
+
+
 def source():
     dst = f"{OUT}/source"
     shutil.rmtree(dst, ignore_errors=True)
@@ -119,5 +142,5 @@ def starter():
         shutil.copy(f, f"{OUT}/{name}" if name == "README.md" else f"{OUT}/docs/{name}") if name == "README.md" or not os.makedirs(f"{OUT}/docs", exist_ok=True) else None
 
 
-for step in sys.argv[3:] or ["sheets", "textures", "source", "starter"]:
+for step in sys.argv[3:] or ["sheets", "textures", "audio", "source", "starter"]:
     globals()[step]()

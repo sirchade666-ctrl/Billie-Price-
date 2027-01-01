@@ -5,6 +5,7 @@ extends Node3D
 const SPEED := 6.6
 const GRAVITY := 30.0
 const JUMP := 11.2
+const CAMERA_DISTANCE := 21.5
 const HERO_RADIUS := 0.36
 const LIQUID := 9
 const WEAPONS: Array[String] = ["sword", "hammer", "bow"]
@@ -370,11 +371,10 @@ func check_exits() -> void:
 
 
 func follow(delta: float) -> void:
-	var view: Dictionary = {"pitch": TideSprite.CAMERA_PITCH, "distance": 21.5}
-	var back := Vector3(0, sin(view.pitch), cos(view.pitch)) * view.distance
-	var goal := hero.position + heading * 0.5 + Vector3(0, 0.9, 0) + back
+	var back := Vector3(0, sin(TideSprite.CAMERA_PITCH), cos(TideSprite.CAMERA_PITCH)) * CAMERA_DISTANCE
+	var goal: Vector3 = hero.position + heading * 0.5 + Vector3(0, 0.9, 0) + back
 	camera.position = goal if camera.position.distance_to(goal) > 20 else camera.position.lerp(goal, 1.0 - exp(-9.0 * delta))
-	camera.rotation.x = -float(view.pitch)
+	camera.rotation.x = -TideSprite.CAMERA_PITCH
 
 
 func sound(id: String) -> void:
