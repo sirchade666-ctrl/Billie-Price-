@@ -1,0 +1,4 @@
+// node test/shot.js out.png map cellX cellZ [w h]  -> static look at a map
+const { chromium } = require('playwright'), path = require('path'); const [, , out, map, x, z, w = 960, h = 540] = process.argv;
+(async () => { const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files'] }); const p = await b.newPage({ viewport: { width: +w, height: +h } }); p.on('pageerror', e => { console.log('ERR', e.message); process.exit(1); }); p.on('console', m => m.type() === 'error' && console.log(m.text().slice(0, 600)));
+  await p.goto('file://' + path.join(__dirname, 'view.html') + `#${map},${x},${z}`); await p.waitForFunction('window.ready', null, { timeout: 45000 }); console.log(map, await p.evaluate('window.stats')); await p.screenshot({ path: out }); await b.close(); })();

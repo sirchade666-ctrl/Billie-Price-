@@ -114,7 +114,7 @@ class Song:
             W[:,c]=np.real(np.fft.irfft(np.fft.rfft(s.wet[:,c])*np.fft.rfft(big),n))
         x=s.dry+W*amt*1.6; x/=np.sqrt((x**2).mean())*6.2; x=np.tanh(x*1.15)*.9
         pre=int(SR*.25); y=np.concatenate([x[-pre:],x,x[:pre]]); pcm=(np.clip(y,-1,1)*32000).astype('<i2').tobytes(); os.makedirs(OUT,exist_ok=True)
-        subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','2','-i','-','-b:a',q,f'{OUT}/{name}.mp3'],input=pcm,check=True); print(name,round(n/SR,3),flush=True); open(f'{OUT}/{name}.len','w').write(str(n/SR))
+        subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','2','-i','-','-b:a',q,f'{OUT}/{name}.mp3'],input=pcm,check=True); print(name,round(n/SR,3),flush=True)
 T={}
 def track(f): T[f.__name__]=f; return f
 @track
