@@ -45,7 +45,7 @@ function mat(c, o = {}) {
   const hex = k.getHex(T.SRGBColorSpace); const kd = o.k !== undefined ? o.k : o.pid === 245 || o.pid === 246 ? 2 : c === curSkin ? 0 : kindDef;
   return new T.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, side: T.DoubleSide, uniforms: {
     col: { value: new T.Vector3((hex >> 16 & 255) / 255, (hex >> 8 & 255) / 255, (hex & 255) / 255) }, kind: { value: kd }, ...ST, col2: { value: o.c2 ? rgb(o.c2) : new T.Vector3() }, two: { value: o.c2 ? 1 : 0 },
-    met: { value: o.met ? 1 : 0 }, emi: { value: o.emi ? 1 : 0 }, pid: { value: o.pid || (partId = partId % 198 + 1) },
+    met: { value: o.met ? 1 : 0 }, emi: { value: o.emi ? 1 : 0 }, pid: { value: o.emi && STY.refined ? 250 + (o.pid || partId++) % 5 : o.pid || (partId = partId % 198 + 1) },
     uMode, hasFace: { value: o.face ? 1 : 0 }, face: { value: o.face || null }, faceBox: { value: o.faceBox || new T.Vector3(1, 1, 0) } } });
 }
 // drape: waves in cloth that deepen toward the hem
