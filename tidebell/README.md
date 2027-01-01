@@ -38,3 +38,7 @@ The hero, townsfolk, monsters and bosses are drawn in five styles: Painted (defa
 - Render one style: `STYLE=inked node tools/forge.js all` (writes `web/assets/spr/inked/`)
 - Compare styles: `node tools/styles.js out.png p:ivo hero_sword kilnwarden`
 - Checks: `node test/looks.js`, and `node test/cast.js outdir` for boss arena pictures
+
+### Refined style (1.3, in progress)
+
+A sixth style with natural proportions, sculpted anatomy and softer shading. It covers Ivo and the Snipclaw so far and borrows every other sheet from Painted. Models are in `forge/refined.js`. Poses, frame counts and sheet sizes match the other styles, whose sheets are untouched.

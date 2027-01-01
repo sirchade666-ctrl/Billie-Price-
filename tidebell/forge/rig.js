@@ -5,10 +5,10 @@ const uMode = { value: 0 };
 let partId = 1;
 let kindDef = 1, curSkin = null; // surface kinds: 0 skin, 1 cloth, 2 hair, 3 hide, 4 stone/wood, 5 crystal
 const ST = {}; for (const k of ['soft', 'band', 'bump', 'brush', 'vary', 'sat', 'con', 'rim', 'spec', 'worn', 'wash']) ST[k] = { value: 0 }; for (const k of ['key', 'sky', 'gnd', 'rimC', 'tint']) ST[k] = { value: new T.Vector3(1, 1, 1) };
-const VS = `varying vec3 vN,vO,vS,vP; varying float vD,vY;
-void main(){ vN=normalize(normalMatrix*normal); vO=position; vS=position*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz)); vec4 w=modelMatrix*vec4(position,1.); vY=w.y; vec4 p=viewMatrix*w; vP=p.xyz; vD=-p.z; gl_Position=projectionMatrix*p; }`;
-const FS = `precision highp float; varying vec3 vN,vO,vS,vP; varying float vD,vY;
-uniform vec3 col,key,sky,gnd,rimC,tint; uniform float met,emi,pid,uMode,hasFace,kind,soft,band,bump,brush,vary,sat,con,rim,spec,worn,wash; uniform sampler2D face; uniform vec3 faceBox;
+const VS = `varying vec3 vN,vO,vS,vP,vG; varying float vD,vY;
+void main(){ vG=normal; vN=normalize(normalMatrix*normal); vO=position; vS=position*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz)); vec4 w=modelMatrix*vec4(position,1.); vY=w.y; vec4 p=viewMatrix*w; vP=p.xyz; vD=-p.z; gl_Position=projectionMatrix*p; }`;
+const FS = `precision highp float; varying vec3 vN,vO,vS,vP,vG; varying float vD,vY;
+uniform vec3 col,col2; uniform float two; uniform vec3 key,sky,gnd,rimC,tint; uniform float met,emi,pid,uMode,hasFace,kind,soft,band,bump,brush,vary,sat,con,rim,spec,worn,wash; uniform sampler2D face; uniform vec3 faceBox;
 float h(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
 float ns(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
 void main(){
@@ -18,7 +18,7 @@ void main(){
   if(kind<.5) ht=0.; else if(kind<1.5) ht=ns(vec3(q.x*11.,q.y*6.,q.z*11.))*.016+fine*.0035; else if(kind<2.5) ht=hr*.009; else if(kind<3.5) ht=mid*.014+ns(q*27.)*.008; else if(kind<4.5) ht=big*.018+mid*.018+fine*.008; else ht=0.;
   if(met>.5) ht=mid*.004+fine*.0015; ht*=bump*(F?0.:1.);
   vec3 sx=dFdx(vP),sy=dFdy(vP),R1=cross(sy,n),R2=cross(n,sx); float det=dot(sx,R1); vec3 g=sign(det)*(dFdx(ht)*R1+dFdy(ht)*R2); if(abs(det)>1e-12) n=normalize(abs(det)*n-g);
-  vec3 c=col; float fa=0.;
+  vec3 c=col; float fa=0.; if(two>.5){ float u=normalize(vG).y*(gl_FrontFacing?1.:-1.); c=mix(c,col2,smoothstep(.1,-.75,u)*.75); c=mix(c,col2,smoothstep(.62,.8,ns(q*8.+7.))*.42); c*=.8+.34*ns(q*20.+3.); }
   if(F && vO.z>0.02){ vec2 uv=vec2(vO.x/faceBox.x*.5+.5,(vO.y-faceBox.z)/faceBox.y*.5+.5); if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.){ vec4 f=texture2D(face,uv); fa=f.a; c=mix(c,f.rgb,f.a);} }
   float vv=vary*(1.-fa); if(!F){ c*=1.+(big-.5)*.5*vv+(mid-.5)*.3*vv; if(kind>1.5&&kind<2.5) c*=1.+(hr-.5)*.55*vv; if(kind>2.5&&kind<4.5) c*=1.+(fine-.5)*.35*vv; c*=mix(vec3(1.06,1.,.92),vec3(.93,.99,1.07),clamp(mid*1.4-.2,0.,1.)*min(vv,1.)); }
   if(kind<.5&&!F) c=mix(c,c*vec3(1.,.9,.88),smoothstep(.35,0.,n.y*.5+.5)*.5);
@@ -39,11 +39,12 @@ void main(){
   o=mix(o,.8+(o-.8)*.38,step(.8,o)); if(emi>.5){ o=mix(col*1.05,vec3(1.,1.,.92),smoothstep(.5,1.,n.z)*.6); }
   gl_FragColor=vec4(clamp(o,0.,1.),1.);
 }`;
+const rgb = c => { const h = new T.Color(c).getHex(T.SRGBColorSpace); return new T.Vector3((h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255); };
 function mat(c, o = {}) {
   const k = new T.Color(c);
   const hex = k.getHex(T.SRGBColorSpace); const kd = o.k !== undefined ? o.k : o.pid === 245 || o.pid === 246 ? 2 : c === curSkin ? 0 : kindDef;
   return new T.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, side: T.DoubleSide, uniforms: {
-    col: { value: new T.Vector3((hex >> 16 & 255) / 255, (hex >> 8 & 255) / 255, (hex & 255) / 255) }, kind: { value: kd }, ...ST,
+    col: { value: new T.Vector3((hex >> 16 & 255) / 255, (hex >> 8 & 255) / 255, (hex & 255) / 255) }, kind: { value: kd }, ...ST, col2: { value: o.c2 ? rgb(o.c2) : new T.Vector3() }, two: { value: o.c2 ? 1 : 0 },
     met: { value: o.met ? 1 : 0 }, emi: { value: o.emi ? 1 : 0 }, pid: { value: o.pid || (partId = partId % 198 + 1) },
     uMode, hasFace: { value: o.face ? 1 : 0 }, face: { value: o.face || null }, faceBox: { value: o.faceBox || new T.Vector3(1, 1, 0) } } });
 }

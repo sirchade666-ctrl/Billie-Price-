@@ -33,4 +33,4 @@ function forge(name, dirs = 8, only) {
   for (let d = 0; d < dirs; d++) { piv.rotation.y = d * Math.PI / 4; L.forEach(([a, t], i) => { M.p(a, t); const k = d * n + i; g.putImageData(shot(S.px, S.w, S.foot), (k % cols) * S.px, (k / cols | 0) * S.px); }); }
   return { c, meta: { px: S.px, w: S.w, foot: S.foot, n, cols, rows: c.height / S.px, anims } };
 }
-function portrait(n) { piv.clear(); partId = 1; small = 0; const { R } = PORT[n](); piv.add(R.root); applyPose(R, npcPose('idle', .1), .1); piv.rotation.y = .42; const k = (NPCS[n] && NPCS[n].scale) || 1; const c = document.createElement('canvas'); c.width = c.height = 320; c.getContext('2d').putImageData(shot(320, .9 * k, .5, { y: 1.47 * k }), 0, 0); return c; }
+function portrait(n) { piv.clear(); partId = 1; small = 0; const { R } = PORT[n](); piv.add(R.root); applyPose(R, npcPose('idle', .1), .1); piv.rotation.y = .42; const k = (NPCS[n] && NPCS[n].scale) || 1, V = R.look || { w: .9 * k, y: 1.47 * k }; const c = document.createElement('canvas'); c.width = c.height = 320; c.getContext('2d').putImageData(shot(320, V.w, .5, { y: V.y }), 0, 0); return c; }
