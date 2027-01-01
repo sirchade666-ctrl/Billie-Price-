@@ -35,3 +35,4 @@ const Touch = {
     const up = this.reset = e => { if (e && e.pointerId !== undefined && e.pointerId !== id) return; id = null; Input.stick = null; nub.style.transform = ''; st.classList.remove('on'); st.style.left = st.style.top = ''; }; zone.addEventListener('pointerup', up); zone.addEventListener('pointercancel', up);
     el.querySelectorAll('[data-a]').forEach(b => { const a = b.dataset.a; b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) { } Input.touch[a] = 1; Input.tq[a] = 1; Input.mode = 'touch'; b.classList.add('on'); }); const off = () => { Input.touch[a] = 0; b.classList.remove('on'); }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off); }); addEventListener('contextmenu', e => e.preventDefault()); }, reset() { }
 };
+window.Input = Input; // reached from the Android app

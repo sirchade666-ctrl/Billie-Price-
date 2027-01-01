@@ -13,7 +13,7 @@ const WINFO = {
   hammer: { name: 'Bram\'s Maul', desc: 'Slow and heavy. Breaks armour and cracked stone.', base: 19, special: 'Quake Toll', cost: 22 },
   bow: { name: 'Gullwing Bow', desc: 'Strikes from afar. Wakes distant crystals.', base: 8, special: 'Gale Volley', cost: 20 }
 };
-const WTIER = ['Worn', 'Tempered', 'Tidesteel', 'Starbrass', 'Resonant', 'Unbroken'];
+const WTIER = ['Plain', 'Tempered', 'Tidesteel', 'Starbrass', 'Resonant', 'Unbroken'];
 const WCOST = [null, { g: 150, ore: 2 }, { g: 400, ore: 4 }, { g: 900, ore: 7 }, { g: 1800, ore: 11 }, { g: 3200, ore: 16 }];
 // enemy stat = base curve(level) * per-type multiplier
 const FOES = {
