@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidebell: The Unrung King</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="claude:search" content="Tidebell, an original action RPG with 2D characters in a 3D world. Plays with touch, controller or keyboard.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="intitle">
+<canvas id="gl"></canvas>
+<div id="nums" aria-hidden="true"></div>
+<div id="hurt"></div>
+<div id="hud">
+  <div id="stats"><div class="lvl"><small>Lv</small><b id="lv">1</b></div><div class="bars"><div class="bar hp"><i id="hpb"></i><span id="hpt"></span></div><div class="bar mp" id="mp"><i id="mpb"></i><span id="mpt"></span></div><div class="bar xp"><i id="xpb"></i></div><div class="purse"><span class="g"></span><b id="goldt"></b><span class="sv"></span><b id="salvet"></b></div></div></div>
+  <div id="tools"></div>
+  <canvas id="mini" width="150" height="150"></canvas>
+  <div id="boss" hidden><div class="bn"><b id="bossn"></b><span id="bosst"></span></div><div class="bar"><i id="bossb"></i></div><div class="bar poise"><i id="poiseb"></i></div></div>
+  <div id="timer" hidden><i id="timerb"></i></div>
+  <div id="prompt"></div>
+</div>
+<div id="touch"><div id="zone"></div><div id="stick"><i></i></div>
+  <button data-a="prev" class="tb sh l1">LB</button><button data-a="next" class="tb sh r1">RB</button>
+  <button data-a="item" class="tb sh l2">Heal</button><button data-a="dodge" class="tb fc rt">Dodge</button>
+  <button data-a="atk" class="tb fc a"><span id="atkic"></span><small>A</small></button><button data-a="interact" class="tb fc b" id="ibtn">Use<small>B</small></button><button data-a="jump" class="tb fc x">Jump<small>X</small></button><button data-a="special" class="tb fc y" id="spbtn">Skill<small>Y</small></button>
+  <button data-a="menu" class="tb sm mn">Menu</button><button data-a="pause" class="tb sm ps" aria-label="Pause">II</button>
+</div>
+<span id="spname" hidden></span>
+<div id="hint" role="status"></div><div id="toasts" role="status"></div><div id="banner" role="status"></div>
+<div id="dlg" hidden><div id="face"></div><div class="tx"><b id="who"></b><p id="say"></p><div id="choices" hidden></div></div><span id="more"></span><button id="skip">Skip</button></div>
+<div id="ui"></div>
+<div id="crawl" hidden></div>
+<div id="fade"></div>
+<div id="fps" hidden></div>
+<div id="boot"><p>Tidebell</p><small id="bootmsg">Loading</small></div>
+<script>window.onerror=function(m,s,l){var b=document.getElementById('bootmsg');if(b)b.textContent='The game could not start: '+m;(window.ERR=window.ERR||[]).push(m+' @'+s+':'+l)};addEventListener('unhandledrejection',function(e){(window.ERR=window.ERR||[]).push('promise '+(e.reason&&e.reason.stack||e.reason))})</script>
+<script src="lib/three.js"></script>
+<script src="js/sprites.meta.js"></script><script src="js/data.js"></script><script src="js/maps.js"></script><script src="js/input.js"></script><script src="js/audio.js"></script><script src="js/world.js"></script><script src="js/fx.js"></script><script src="js/actors.js"></script><script src="js/bosses.js"></script><script src="js/ents.js"></script><script src="js/story.js"></script><script src="js/ui.js"></script><script src="js/game.js"></script>
+<script>Game.init()</script>
+</body>
+</html>
