@@ -14,6 +14,14 @@ All the art, sound, data and code of Tidebell in open formats, for use in Godot,
 
 The Godot project is a **starter**. You can walk all 12 maps, jump, dodge, swap weapons, play the attack animations and talk to people. Combat, puzzles, menus and saving are finished in the web and Android game (`source/`), and would be ported from there.
 
+## The three ZIP files
+
+Unzip them into the same place, and they join into one folder.
+
+1. **Main**: everything for the Godot project and for other engines, with the refined art
+2. **Source and originals**: complete source code, the original (`painted`) sprites and the original character models
+3. **Extras**: the other four character styles, and lossless WAV music
+
 ## Contents
 
 | Folder | What is inside |
