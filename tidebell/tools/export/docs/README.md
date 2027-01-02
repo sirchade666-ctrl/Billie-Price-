@@ -1,4 +1,4 @@
-# Tidebell: The Unrung King — engine export 1.4
+# Tidebell: The Unrung King — engine export 1.4.1
 
 All the art, sound, data and code of Tidebell in open formats, for use in Godot, Unity, Unreal or any other engine.
 

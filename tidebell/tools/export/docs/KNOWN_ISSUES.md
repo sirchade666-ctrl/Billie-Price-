@@ -6,7 +6,8 @@
 - Import into engines other than Godot.
 
 ## Game
-- On Hard, the automatic player lost one of four fights with Bramblehart. Hard is meant to be hard, but it has not been tuned with human players.
+- Hard has only been balanced with an automatic player, not with people.
+- The floor fix in 1.4.1 has passed every test here, but has not yet been confirmed by playing on a real device.
 - A few refined frames touch the edge of their cell by 1 to 4 pixels: Snipclaw, Hushknight and Brinemaw, 2 frames each. It is not noticeable in play.
 
 ## Export

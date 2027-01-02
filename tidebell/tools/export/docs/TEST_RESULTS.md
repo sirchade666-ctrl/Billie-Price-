@@ -10,7 +10,7 @@ All tests ran on a Linux server without a graphics card. **Nothing here was meas
 | Whole story with all 12 Echo Shells, true ending | Passed |
 | All 12 maps load and every place, chest and quest item can be reached | Passed, 381 objects, 0 problems |
 | All puzzles solved by an automatic player on Easy, Normal and Hard | Passed |
-| 5 minor bosses, automatic player, 4 fights each | Easy 20 of 20 won, Normal 20 of 20, Hard 19 of 20 |
+| 5 minor bosses, automatic player, 4 fights each | 20 of 20 won on Easy, Normal and Hard (19 of 20 on Hard in the 1.4 run) |
 | Final boss | Beaten in both story runs |
 | Controller buttons, sticks, remapping, button names (simulated input) | Passed |
 | Touch controls: sizes, no overlap, stick and buttons (simulated touch) | Passed |
@@ -38,7 +38,7 @@ The same tests were run on 1.4, to confirm that they catch the reported fall, an
 
 | Measure | Value |
 |---|---|
-| Game logic per frame | 0.04 to 0.22 ms on average. The budget at 60 FPS is 16.7 ms |
+| Game logic per frame | 0.02 to 0.13 ms on average. The budget at 60 FPS is 16.7 ms |
 | Draw calls per map | 16 to 95 |
 | Triangles per map | 7,000 to 91,000 |
 | Game size | 90 MB (target: under 1.2 GB) |
