@@ -18,11 +18,27 @@ const Shots = { list: [], pool: {},
 const Foes = [];
 const nearestFoe = (x, z, R, fx, fz, cone) => { let b = null, bd = R; for (const f of Foes) { if (f.dead || f.hidden) continue; const dx = f.x - x, dz = f.z - z, d = Math.hypot(dx, dz) - f.r; if (d >= bd) continue; if (cone !== undefined && d > .8 && (dx * fx + dz * fz) / (Math.hypot(dx, dz) || 1) < cone) continue; b = f; bd = d; } return b; };
 function solidAt(x, z) { const g = groundAt(World1.m, x, z); g.wall = g.s ? 1 : World1.dyn[g.i] || 0; return g; }
-// move with wall sliding and step-up limit; returns true when blocked
-function slide(a, dx, dz, o = {}) { let hit = false; const r = a.cr || a.r * .6, step = o.step === undefined ? .5 : o.step; const ok = (x, z) => { for (const [p, q] of [[r, 0], [-r, 0], [0, r], [0, -r]]) { const g = solidAt(x + p, z + q); if (g.wall) return false; if (g.t === LIQ) { if (o.land) return false; } else if (g.y > a.y + step) return false; if (o.ledge && g.y < a.y - 1.3) return false; } return true; };
-  const stuck = !ok(a.x, a.z); if (dx) { if (ok(a.x + dx, a.z) || stuck && !solidAt(a.x + dx, a.z).wall) a.x += dx; else hit = true; } if (dz) { if (ok(a.x, a.z + dz) || stuck && !solidAt(a.x, a.z + dz).wall) a.z += dz; else hit = true; }
-  World1.cols(a.x, a.z, c => { if (a.y > c.y) return; const ex = a.x - c.x, ez = a.z - c.z, d = Math.hypot(ex, ez), R = c.r + r; if (d < R && d > .001) { const nx = c.x + ex / d * R, nz = c.z + ez / d * R; const g = solidAt(nx, nz); if (!g.wall && g.y <= a.y + step) { a.x = nx; a.z = nz; } hit = true; } }); return hit; }
-function floorAt(a) { const r = (a.cr || a.r * .6) * .7; let y = -99; for (const [p, q] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const g = solidAt(a.x + p, a.z + q); if (!g.wall && g.y > y && g.y <= a.y + .55) y = g.y; } return y; }
+// Move with wall sliding and a step-up limit; returns true when blocked.
+// Four probes around the body look for walls and ledges. A body that already overlaps one (it dropped past a lip, or walked down a ramp beside a bank)
+// may slide along it or away from it, but its centre can never enter ground that is too high: there is no floor to stand on in there.
+const PROBE = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+function slide(a, dx, dz, o = {}) {
+  let hit = false; const r = a.cr || a.r * .6, step = o.step === undefined ? .5 : o.step;
+  const high = g => g.wall || (g.t !== LIQ && g.y > a.y + step), over = (x, z) => { let m = 0; PROBE.forEach(([p, q], i) => { if (high(solidAt(x + p * r, z + q * r))) m |= 1 << i; }); return m; };
+  const shy = (x, z) => (o.land || o.ledge) && PROBE.some(([p, q]) => { const g = solidAt(x + p * r, z + q * r); return g.t === LIQ ? o.land : o.ledge && g.y < a.y - 1.3; });
+  const go = (mx, mz) => { const x = a.x + mx, z = a.z + mz, now = over(a.x, a.z), next = over(x, z), lead = mx ? (mx > 0 ? 1 : 2) : mz > 0 ? 4 : 8; if (high(solidAt(x, z)) || next & ~now || next & lead || shy(x, z) && !now && !shy(a.x, a.z)) { hit = true; return; } a.x = x; a.z = z; };
+  if (dx) go(dx, 0); if (dz) go(0, dz);
+  World1.cols(a.x, a.z, c => { if (a.y > c.y) return; const ex = a.x - c.x, ez = a.z - c.z, d = Math.hypot(ex, ez), R = c.r + r; if (d < R && d > .001) { const nx = c.x + ex / d * R, nz = c.z + ez / d * R; if (!high(solidAt(nx, nz)) && !(over(nx, nz) & ~over(a.x, a.z))) { a.x = nx; a.z = nz; } hit = true; } }); return hit; }
+// eases a body out of a wall or ledge its edge overlaps
+function unstick(a, dt) { const r = a.cr, step = Math.min(.12, 5 * dt), bad = (x, z) => { const g = solidAt(x, z); return g.wall || (g.t !== LIQ && g.y > a.y + .5); }; for (const [p, q] of PROBE) if (bad(a.x + p * r, a.z + q * r) && !bad(a.x - p * (r + step), a.z - q * (r + step))) { a.x -= p * step; a.z -= q * step; } }
+// highest floor under the body that is not above `top`, the highest point it was at during this step
+function floorAt(a, top = a.y) { const r = (a.cr || a.r * .6) * .7; let y = -99; for (const [p, q] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const g = solidAt(a.x + p, a.z + q); if (!g.wall && g.y > y && g.y <= top + .55) y = g.y; } return y; }
+// true when the hero can be put down here: level open ground, clear of walls, liquid, obstacles, spikes and map exits
+function standable(x, y, z) {
+  if (!isFinite(x + y + z)) return false; const c = solidAt(x, z); if (c.wall || c.t === LIQ || Math.abs(c.y - y) > .3) return false;
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, g = solidAt(x + Math.sin(a) * .9, z + Math.cos(a) * .9); if (g.wall || g.t === LIQ || Math.abs(g.y - y) > .6) return false; }
+  let ok = true; World1.cols(x, z, k => { if (y <= k.y && Math.hypot(x - k.x, z - k.z) < k.r + .4) ok = false; });
+  return ok && !World1.m.ents.some(e => (e.k === 'spike' || e.k === 'exit') && Math.abs(x - (e.x + (e.w - 1) / 2) * CS) < e.w * CS / 2 + .6 && Math.abs(z - (e.z + (e.d - 1) / 2) * CS) < e.d * CS / 2 + .6); }
 // ------------------------------------------------------------------ hero
 const WCOL = { sword: '#7fe8ff', hammer: '#ffd27a', bow: '#a8ffe0' };
 class Hero {
@@ -32,7 +48,7 @@ class Hero {
   power(w = this.w) { const s = S, k = s.skills, id = { sword: 's1', hammer: 'h1', bow: 'b1' }[w]; let d = (7 + 2.5 * s.lv) * { sword: 1, hammer: 1.8, bow: .78 }[w] * (1 + .17 * s.wlv[w]) * (1 + .08 * (k[id] || 0)) * this.atkm; if (k.t4 && s.hp < this.mhp * .3) d *= 1.35; return d; }
   cost() { return Math.round(WINFO[this.w].cost * (S.acc === 'founder' ? .75 : 1)); }
   face(x, z) { const m = Math.hypot(x, z); if (m > .01) { this.fx = x / m; this.fz = z / m; } }
-  place(x, z, dir) { this.x = x; this.z = z; this.y = groundAt(World1.m, x, z).y; this.vy = 0; this.kx = this.kz = 0; this.fx = Math.sin(dir * Math.PI / 4); this.fz = Math.cos(dir * Math.PI / 4); this.st = 'move'; this.t = 0; this.gr = true; this.safe = [x, this.y, z]; this.dashes = this.jumps = 0; }
+  place(x, z, dir) { this.x = x; this.z = z; this.y = groundAt(World1.m, x, z).y; this.vy = 0; this.kx = this.kz = 0; this.fx = Math.sin(dir * Math.PI / 4); this.fz = Math.cos(dir * Math.PI / 4); this.st = 'move'; this.t = 0; this.gr = true; this.safe = this.entry = [x, this.y, z]; this.trail = []; this.avoid = []; this.fellAt = -99; this.dashes = this.jumps = 0; }
   swap(d) { const o = WEAPONS.filter(w => S.weapons[w]); if (o.length < 2) { Snd.sfx('wrong'); return; } S.weapon = o[(o.indexOf(S.weapon) + d + o.length) % o.length]; Snd.sfx('swap'); UI.weapon(true); Fx.burst(this.x, this.y + .9, this.z, 7, { c: WCOL[S.weapon], v: 2, l: .3, s: .25 }); }
   update(dt) {
     const I = Input, k = S.skills; this.inv = Math.max(0, this.inv - dt); this.cd = Math.max(0, this.cd - dt); this.t += dt; S.time += dt; const reg = (S.acc === 'moth' ? 2 : 1) * (1.6 + S.lv * .07); S.mp = Math.min(this.mmp, S.mp + reg * dt); if (k.t4 && S.hp < this.mhp * .3 && S.hp > 0) S.hp = Math.min(this.mhp * .3, S.hp + this.mhp * .012 * dt); if (S.cheat.hp) S.hp = this.mhp; if (S.cheat.mp) S.mp = this.mmp;
@@ -53,11 +69,22 @@ class Hero {
     this.kx *= Math.exp(-7 * dt); this.kz *= Math.exp(-7 * dt); vx += this.kx; vz += this.kz; const n = Math.ceil(Math.hypot(vx, vz) * dt / .3) || 1; for (let i = 0; i < n; i++) slide(this, vx * dt / n, vz * dt / n); this.sp = Math.hypot(vx, vz);
     for (const f of Foes) if (!f.dead && !f.hidden && f.solid !== 0 && Math.abs(f.y - this.y) < 1.4) { const ex = this.x - f.x, ez = this.z - f.z, d = Math.hypot(ex, ez), R = f.r * .8 + .3; if (d < R && d > .01 && this.st !== 'dash') slide(this, ex / d * (R - d) * .6, ez / d * (R - d) * .6); }
     // vertical
-    const wasG = this.gr; if (!(this.st === 'dash' && !this.gr)) { if (!this.gr) { this.vy -= 27 * dt; this.y += this.vy * dt; } } const fl = floorAt(this);
+    unstick(this, dt); const top = this.y; if (!(this.st === 'dash' && !this.gr)) { if (!this.gr) { this.vy = Math.max(-45, this.vy - 27 * dt); this.y += this.vy * dt; } } const fl = floorAt(this, Math.max(top, this.y));
     if (this.gr) { if (fl < this.y - .55) { this.gr = false; this.vy = 0; this.coy = .1; } else this.y = Math.max(fl, -50); } else if (this.vy <= 0 && this.y <= fl) { this.y = fl; this.gr = true; this.jumps = this.dashes = 0; if (this.vy < -7) { Snd.sfx('land'); Fx.burst(this.x, this.y + .1, this.z, 5, { c: '#b8ac90', a: .3, v: 2, l: .3, s: .4 }); } this.vy = 0; if (this.slam) this.slamHit(); } else this.coy -= dt;
-    const g = groundAt(World1.m, this.x, this.z); if (g.t === LIQ && !g.s && this.y < World1.m.liqY - .1) this.drown(); else if (this.gr && g.t !== LIQ && !g.s && (this.safeT -= dt) < 0) { this.safeT = .2; let ok = 1; for (const [p, q] of [[.9, 0], [-.9, 0], [0, .9], [0, -.9]]) { const h = solidAt(this.x + p, this.z + q); if (h.t === LIQ || h.wall || Math.abs(h.y - this.y) > .6) ok = 0; } if (ok) this.safe = [this.x, this.y, this.z]; }
+    const g = solidAt(this.x, this.z); if (!g.wall && g.t === LIQ) { if (this.y < World1.m.liqY - .1) this.drown(); } else if (g.wall || !(this.y > g.y - .6)) this.recover(g.wall ? 'inside a wall' : 'under the floor');
+    else if (this.gr && (this.safeT -= dt) < 0) { this.safeT = .2; if (standable(this.x, this.y, this.z)) this.remember(); }
     this.draw(dt); }
-  drown() { const lava = World1.th.liq === 'lava'; Snd.sfx('splash'); Fx.burst(this.x, World1.m.liqY, this.z, 20, { c: lava ? '#ff8a2a' : '#bff4ff', v: 4, u: 7, g: 15, l: .7, s: .4 }); [this.x, this.y, this.z] = this.safe; this.vy = 0; this.kx = this.kz = 0; this.gr = true; this.st = 'move'; this.slam = 0; this.inv = 0; this.hurt(this.mhp * (lava ? .16 : .08) * (lava && S.acc === 'ember' ? .5 : 1), this.x, this.z + 1, { raw: 1 }); this.inv = 1.4; }
+  // safe ground: the last few spots stood on, at least 1.5 apart
+  remember() { this.safe = [this.x, this.y, this.z]; const l = this.trail[this.trail.length - 1]; if (!l || Math.hypot(l[0] - this.x, l[2] - this.z) > 1.5) { this.trail.push(this.safe); if (this.trail.length > 8) this.trail.shift(); } }
+  // newest remembered spot that is still good, then the way in, then the map's other entrances, then the nearest open cell
+  refuge() { const m = World1.m, ok = p => standable(...p) && !this.avoid.some(q => Math.hypot(q[0] - p[0], q[2] - p[2]) < 1), at = (x, z) => [x * CS, groundAt(m, x * CS, z * CS).y, z * CS]; for (const p of [this.safe, ...[...this.trail].reverse(), this.entry, ...Object.values(m.spawns).map(s => at(s[0], s[1]))]) if (ok(p)) return p;
+    let b = null, bd = 1e9; const [ex, , ez] = this.entry; for (let z = 0; z < m.d; z++) for (let x = 0; x < m.w; x++) { if (m.s[m.i(x, z)]) continue; const p = at(x, z), d = Math.hypot(p[0] - ex, p[2] - ez); if (d < bd && ok(p)) { b = p; bd = d; } } return b || this.entry; }
+  warp(p) { [this.x, this.y, this.z] = p; this.vy = this.kx = this.kz = 0; this.gr = true; this.coy = this.buf = this.jumps = this.dashes = this.slam = this.sp = 0; if (this.st !== 'dead') { this.st = 'move'; this.t = 0; } }
+  // Safety net for anything that still gets through the floor or into a wall. Nothing is lost: no damage, and items, XP, quests and gear are not touched.
+  // Needing it again within 4 seconds means the last spot was no good, so that spot is ruled out for the rest of the visit.
+  recover(why) { const now = Game.now, n = this.lastBack; if (n && now - this.fellAt < 4) { this.avoid.push(n); if (this.avoid.length > 40) this.avoid.shift(); } this.fellAt = now; this.lastBack = this.refuge(); this.warp(this.lastBack); this.inv = Math.max(this.inv, 1.5); console.warn('Tidebell: recovered hero (' + why + ') on ' + World1.m.id); if (this.st !== 'dead') UI.hint('Back on solid ground.'); }
+  // Water, lava and bog are real hazards: they cost health and put the hero back on the bank.
+  drown() { const lava = World1.th.liq === 'lava'; Snd.sfx('splash'); Fx.burst(this.x, World1.m.liqY, this.z, 20, { c: lava ? '#ff8a2a' : '#bff4ff', v: 4, u: 7, g: 15, l: .7, s: .4 }); this.warp(this.refuge()); this.inv = 0; this.hurt(this.mhp * (lava ? .16 : .08) * (lava && S.acc === 'ember' ? .5 : 1), this.x, this.z + 1, { raw: 1 }); this.inv = 1.4; }
   ghost() { const g = this.ghosts.find(g => g.t <= 0) || this.ghosts[0]; g.t = .22; g.s.sheet('hero_' + this.w); g.s.u.F.value.copy(this.spr.u.F.value); g.s.pos(this.x, this.y, this.z); g.s.mesh.visible = true; }
   attack(chain) { if (!chain && this.cT <= 0) this.combo = 0; if (!S.weapons[this.w]) return; const w = this.w, k = S.skills; if (w === 'hammer' && !this.gr && k.h3) { this.st = 'spec'; this.sp_ = 'meteor'; this.t = 0; this.slam = 1; this.vy = -18; this.inv = Math.max(this.inv, .4); Snd.sfx('heavy'); return; } this.st = 'atk'; this.t = 0; this.did = 0; this.queue = 0; this.T = { sword: [.36, .34, .46][this.combo] / (1 + .12 * (k.s2 || 0)), hammer: [.62, .6, .78][this.combo], bow: .44 }[w]; this.lunge = { sword: [3, 3, 5][this.combo], hammer: [2, 2, 3.5][this.combo], bow: 0 }[w];
     const R = w === 'bow' ? 15 : 4.2, cn = w === 'bow' ? .45 : -.1; const f = nearestFoe(this.x, this.z, R, this.fx, this.fz, cn), t = f || (w === 'bow' ? Ents.aim(this.x, this.z, 17, this.fx, this.fz) : null); this.aim = t; if (t) { this.face(t.x - this.x, t.z - this.z); if (f && w !== 'bow' && Math.hypot(t.x - this.x, t.z - this.z) < f.r + 1) this.lunge *= .15; } if (w !== 'bow') Snd.sfx(w === 'hammer' ? 'heavy' : this.combo === 2 ? 'swing2' : 'swing'); }

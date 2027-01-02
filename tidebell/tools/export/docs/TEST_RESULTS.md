@@ -1,4 +1,4 @@
-# Test results, version 1.4
+# Test results, version 1.4.1
 
 All tests ran on a Linux server without a graphics card. **Nothing here was measured on a phone, a tablet or a physical controller.**
 
@@ -19,6 +19,20 @@ All tests ran on a Linux server without a graphics card. **Nothing here was meas
 | Repeated tours of every map | No stuck states; 52 textures each time, and memory rose and fell instead of growing steadily |
 | The formatted source in this export: controller, map and Hard puzzle tests | Passed |
 | Android APK | Built and signature checked. Not installed on a device |
+
+### Floor collision
+
+The same tests were run on 1.4, to confirm that they catch the reported fall, and on 1.4.1.
+
+| Test | 1.4 | 1.4.1 |
+|---|---|---|
+| Live game with key events: ledges and hammer slams on 6 maps | Fell in 10 of 32 | 0 of 32 |
+| Step off a ledge and press back, all maps | 241 of 744 | 0 of 1,095 |
+| Double jump, then attack or slam, all maps | 47 of 1,200 | 0 of 12,000 |
+| Run, jump, dodge, swing and slam across every step, lip and ramp | 75 of 9,780 | 0 of 9,780 |
+| Random play with monsters, 40,000 steps on each map | Not run at this length | 0 falls, 0 rescues |
+| Safety net: 8 kinds of forced failure, 3 times on each map | Did not exist | Passed: good ground, speed reset, no repeat, nothing lost |
+| Water, lava and bog still cost health and are not treated as faults | | Passed |
 
 ### Performance
 

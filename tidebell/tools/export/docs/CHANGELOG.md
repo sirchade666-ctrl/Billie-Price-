@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.1
+- Fixed: Ivo could fall through the floor and keep falling forever.
+  - Dropping just past the lip of a ledge and pressing back towards it let him slide inside the cliff, where no floor was found. His centre can no longer enter ground that is too high, and his body is eased clear of the ledge.
+  - Very fast falls, mostly the hammer slam from a double jump, could pass the floor between two steps. Landing now checks the whole distance fallen, and falling speed has a limit.
+- Added: a safety net. If he is ever under the floor, inside a wall or outside the map, he returns to the last good ground with his speed reset and nothing lost.
+- Water, lava and bog still cost health, and now use the same checked return spots.
+- The Godot starter uses the same ledge rule.
+
 ## 1.4
 - Refined art for all 13 townsfolk, 11 more monsters, 6 bosses and the portraits. It is now the default look.
 - The five earlier styles are unchanged, and can still be chosen under Character style.

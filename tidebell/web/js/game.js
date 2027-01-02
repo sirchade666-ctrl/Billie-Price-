@@ -4,7 +4,7 @@ let S = null, P1 = null;
 const KEY = 'tidebell.v1';
 const Store = { mem: null, read() { if (this.mem) return this.mem; let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { } return this.mem = d && d.slots ? d : { slots: {} }; }, write() { try { localStorage.setItem(KEY, JSON.stringify(this.mem)); this.ok = 1; } catch (e) { if (this.ok !== 0) { this.ok = 0; UI.toast('Saves cannot be kept on this device'); } } } };
 const Game = {
-  ver: '1.4', mode: 'boot', now: 0, timers: [], tweens: [], boss: null, fading: false, hs: 0, scale: 1, names: {},
+  ver: '1.4.1', mode: 'boot', now: 0, timers: [], tweens: [], boss: null, fading: false, hs: 0, scale: 1, names: {},
   set: { mus: 70, sfx: 80, q: 1, dyn: 1, shadow: 1, fx: 1, shake: 1, fps: 0, touch: 0, tsize: 1, rumble: 1, text: 1, art: 5, look: 2 }, cheats: { hp: 0, mp: 0, gold: 0, items: 0 },
   get D() { return DIFF[S ? S.diff : 'normal']; },
   // ---- saves

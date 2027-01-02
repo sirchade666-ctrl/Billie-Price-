@@ -8,6 +8,7 @@ const JUMP := 11.2
 const CAMERA_DISTANCE := 21.5
 const HERO_RADIUS := 0.36
 const LIQUID := 9
+const SIDES: Array[Vector3] = [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]
 const WEAPONS: Array[String] = ["sword", "hammer", "bow"]
 # Barriers that the full game opens through play. The starter leaves them out so every area can be seen.
 const BARRIERS: Array[String] = ["gate", "ice", "crack", "bramble"]
@@ -237,14 +238,39 @@ func floor_at(x: float, z: float) -> Dictionary:
 
 
 func can_stand(at: Vector3) -> bool:
-	for side: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
-		var f := floor_at(at.x + side.x * HERO_RADIUS, at.z + side.z * HERO_RADIUS)
+	return blocked_sides(at) == 0 and not hits_object(at)
+
+
+## Bit mask of the sides where a wall, liquid or a ledge that is too high touches the hero.
+func blocked_sides(at: Vector3) -> int:
+	var mask := 0
+	for i in SIDES.size():
+		var f := floor_at(at.x + SIDES[i].x * HERO_RADIUS, at.z + SIDES[i].z * HERO_RADIUS)
 		if not f.open or f.y > at.y + 0.5:
-			return false
+			mask |= 1 << i
+	return mask
+
+
+func hits_object(at: Vector3) -> bool:
 	for c: Dictionary in map.colliders:
 		if c.radius > 0 and at.y < c.top and Vector2(at.x - c.x, at.z - c.z).length() < c.radius + HERO_RADIUS:
-			return false
-	return true
+			return true
+	return false
+
+
+## Moves along one axis. A hero whose edge already overlaps a ledge (after dropping past its lip) may
+## slide along it or away from it, but never further in.
+func try_move(offset: Vector3) -> void:
+	var goal: Vector3 = hero.position + offset
+	var middle := floor_at(goal.x, goal.z)
+	var now := blocked_sides(hero.position)
+	var next := blocked_sides(goal)
+	var ahead := 0
+	for i in SIDES.size():
+		if SIDES[i].dot(offset) > 0:
+			ahead |= 1 << i
+	if middle.open and middle.y <= hero.position.y + 0.5 and next & ~now == 0 and next & ahead == 0 and not hits_object(goal):
+		hero.position = goal
 
 
 # ---------------------------------------------------------------- play
@@ -267,8 +293,8 @@ func _physics_process(delta: float) -> void:
 		sound("dodge")
 	var push := heading * 15.5 if dash_time > 0 else move * SPEED * (0.25 if action_time > 0 else 1.0)
 	for axis: Vector3 in [Vector3(push.x, 0, 0), Vector3(0, 0, push.z)]:
-		if axis != Vector3.ZERO and can_stand(hero.position + axis * delta):
-			hero.position += axis * delta
+		if axis != Vector3.ZERO:
+			try_move(axis * delta)
 	if grounded and Input.is_action_just_pressed("jump"):
 		velocity_y = JUMP
 		grounded = false
