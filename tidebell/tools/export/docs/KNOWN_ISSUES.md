@@ -7,7 +7,7 @@
 
 ## Game
 - Hard has only been balanced with an automatic player, not with people.
-- The floor fix in 1.4.1 has passed every test here, but has not yet been confirmed by playing on a real device.
+- The floor fix in 1.4.1 and 1.4.2 has passed every test here, but has not yet been confirmed by playing on a real device.
 - A few refined frames touch the edge of their cell by 1 to 4 pixels: Snipclaw, Hushknight and Brinemaw, 2 frames each. It is not noticeable in play.
 
 ## Export

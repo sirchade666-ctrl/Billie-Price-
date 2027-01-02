@@ -26,7 +26,7 @@ Touch controls appear when the screen is touched. Controller buttons can be rema
 - `web/` the game. `js/data.js` holds balance and story text, `js/maps.js` the 12 maps.
 - `forge/`, `tools/` (`textures.py`, `vista.py` for skies and carvings) generate sprites, textures and music from code.
 - `android/` the WebView app, with a controller bridge (`build.sh` makes a signed APK).
-- `test/` automated checks (need Playwright): `reach`, `fall <ledge|drop|edge|fuzz|recover>` and `fallkeys` (floor collision), `puzzles`, `maps`, `solve <difficulty>`, `bosses <difficulty>`, `story [shells]`, `pad`, `touch`, `menus`, `soak`, `shots` (screenshots for art review).
+- `test/` automated checks (need Playwright): `reach`, `fall <ledge|drop|edge|fuzz|recover|barrier|border|prop>` and `fallkeys` (floor collision), `puzzles`, `maps`, `solve <difficulty>`, `bosses <difficulty>`, `story [shells]`, `pad`, `touch`, `menus`, `soak`, `shots` (screenshots for art review).
 
 Fonts: Marcellus and Alegreya Sans (SIL Open Font License). Rendering: three.js (MIT).
 

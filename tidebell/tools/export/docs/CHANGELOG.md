@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2
+- Fixed: a boss room's barrier closing on Ivo in the doorway now steps him into the room. In 1.4 he fell through the floor. Normal play starts the fight further in, so this was a precaution.
+- Changed: during a boss fight, a rescue or a fall into lava always returns him inside the room, never outside the barrier.
+- Added: collision tests for every barrier, wall, map edge and round obstacle (`fall barrier`, `fall border`, `fall prop`).
+
 ## 1.4.1
 - Fixed: Ivo could fall through the floor and keep falling forever.
   - Dropping just past the lip of a ledge and pressing back towards it let him slide inside the cliff, where no floor was found. His centre can no longer enter ground that is too high, and his body is eased clear of the ledge.

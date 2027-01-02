@@ -1,4 +1,4 @@
-# Test results, version 1.4.1
+# Test results, version 1.4.2
 
 All tests ran on a Linux server without a graphics card. **Nothing here was measured on a phone, a tablet or a physical controller.**
 
@@ -10,7 +10,7 @@ All tests ran on a Linux server without a graphics card. **Nothing here was meas
 | Whole story with all 12 Echo Shells, true ending | Passed |
 | All 12 maps load and every place, chest and quest item can be reached | Passed, 381 objects, 0 problems |
 | All puzzles solved by an automatic player on Easy, Normal and Hard | Passed |
-| 5 minor bosses, automatic player, 4 fights each | 20 of 20 won on Easy, Normal and Hard (19 of 20 on Hard in the 1.4 run) |
+| 5 minor bosses, automatic player, 4 fights each | 20 of 20 won on Easy and Normal, 19 of 20 on Hard |
 | Final boss | Beaten in both story runs |
 | Controller buttons, sticks, remapping, button names (simulated input) | Passed |
 | Touch controls: sizes, no overlap, stick and buttons (simulated touch) | Passed |
@@ -22,7 +22,7 @@ All tests ran on a Linux server without a graphics card. **Nothing here was meas
 
 ### Floor collision
 
-The same tests were run on 1.4, to confirm that they catch the reported fall, and on 1.4.1.
+The same tests were run on 1.4, to confirm that they catch the reported fall, and on the fixed version. The 1.4 barrier run had 7 actions; knockback was added afterwards.
 
 | Test | 1.4 | 1.4.1 |
 |---|---|---|
@@ -30,6 +30,9 @@ The same tests were run on 1.4, to confirm that they catch the reported fall, an
 | Step off a ledge and press back, all maps | 241 of 744 | 0 of 1,095 |
 | Double jump, then attack or slam, all maps | 47 of 1,200 | 0 of 12,000 |
 | Run, jump, dodge, swing and slam across every step, lip and ramp | 75 of 9,780 | 0 of 9,780 |
+| 1.4.2: barriers, 8 directions and 8 actions (walk, run, jump, dodge, attack, special, slam, knockback), and barriers closing on him | 825 of 28,850 (almost all from a barrier closing on him) | 0 of 32,498 |
+| 1.4.2: the same along walls and map edges | 3 of 12,160 | 0 of 12,378 |
+| 1.4.2: the same around trees, rocks and props | 28 of 15,602 | 0 of 15,854 |
 | Random play with monsters, 40,000 steps on each map | Not run at this length | 0 falls, 0 rescues |
 | Safety net: 8 kinds of forced failure, 3 times on each map | Did not exist | Passed: good ground, speed reset, no repeat, nothing lost |
 | Water, lava and bog still cost health and are not treated as faults | | Passed |
